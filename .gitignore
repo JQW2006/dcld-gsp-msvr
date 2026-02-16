@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environments
+.env
+.env.*
+.venv/
+
+# Data and outputs (not tracked)
+data/
+runs/
+
+# Large medical files
+*.nii
+*.nii.gz
+
+# OS
+.DS_Store

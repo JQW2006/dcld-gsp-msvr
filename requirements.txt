@@ -1,0 +1,10 @@
+openai>=1.0.0
+python-dotenv>=1.0.0
+nibabel>=5.0.0
+numpy>=1.24.0
+scipy>=1.11.0
+scikit-image>=0.22.0
+matplotlib>=3.8.0
+Pillow>=10.0.0
+pyvista>=0.43.0
+vtk>=9.2.0

@@ -1,14 +1,25 @@
-# dcld-gsp-msvr
+# GSP + MSVR · From a 3D lung view to selected CT slices
 
-Implementation of the GSP + MSVR pipeline for DCLD diagnosis, aligned with the paper pseudocode.
-This repository contains code only. No patient data or private assets are included.
+**Which slice should a model inspect next, and does it change the model’s initial prediction?** This research backend records each step of a four-class experiment on diffuse cystic lung disease (DCLD).
 
-## Structure
-- `src/tools/render_3d.py`: GSP 3D rendering tool (coronal view with axial index axis)
-- `src/tools/extract_slices.py`: axial slice extraction (CT + labelmask overlay)
-- `src/agent/progressive_agent.py`: GSP+MSVR reasoning loop
-- `src/cli/run_case.py`: single-case CLI
-- `src/cli/run_center_batch.py`: center-level batch evaluation
+[Method and design](design.md) · [Reasoning loop](src/agent/progressive_agent.py) · [Quickstart](#quickstart) · [Tests](#tests)
+
+The repository contains code only. Patient data, masks and recorded model responses are excluded. Use de-identified research inputs. Model outputs are experimental.
+
+## How the model checks its predictions
+
+1. **Survey the volume.** Global Spatial Perception (GSP) creates a [coronal 3D rendering](src/tools/render_3d.py) with axial indices. The model assigns initial probabilities to BHD, LAM, PLCH and LIP.
+2. **Choose the next slices.** Multistep Self-Verification Reasoning (MSVR) selects axial indices. The [slice extractor](src/tools/extract_slices.py) overlays the segmentation mask on each selected image.
+3. **Update and record.** The model records supporting and conflicting evidence, then updates the probabilities. The loop stops at the confidence threshold or the round limit. A result below the threshold is marked `Uncertain`.
+
+## Choose a starting point
+
+| Goal | Entry point |
+| --- | --- |
+| Inspect a single run | [Single-case CLI](src/cli/run_case.py) and [output files](#outputs) |
+| Compare cases at one center | [Batch evaluation](src/cli/run_center_batch.py) |
+| Repeat a run without live calls | [Replay client](src/llm/replay_client.py) and your saved responses |
+| Explore CT slices interactively | [GemmaLung](https://github.com/JQW2006/GemmaLung), a separate WebGL viewer |
 
 ## Data (not included)
 Provide your own dataset and point the code to it via environment variables.
@@ -30,7 +41,7 @@ Environment variables:
 - `DCLD_EXAMPLE_DIR` (optional reference examples for prompts, default: `./assets/examples`)
 
 ## Quickstart
-Recommended to run in the `dcld` conda environment.
+Use the `dcld` Conda environment. The live backend calls OpenRouter, so check that your inputs are approved for external processing before running it.
 
 ```bash
 pip install -r requirements.txt
@@ -43,7 +54,7 @@ conda run -n dcld python -m src.cli.run_case \
   --tau 0.9
 ```
 
-For reproducibility without live calls, you can replay recorded outputs:
+To repeat a run without live calls, replace the example path with your own JSON or JSONL recording.
 ```
 conda run -n dcld python -m src.cli.run_case \
   --case-id case0001 \
